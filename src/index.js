@@ -6,9 +6,19 @@ const path = require('path');
 const fs = require('fs');
 const { sendFormEmail } = require('./config/mailer');
 const schema = require('./utils/validation');
+const cors = require("cors");
 
 
 const app = express();
+
+app.use(
+  cors({
+    origin: ["https://sageconsolidated.com", "https://www.sageconsolidated.com"],
+    credentials: true,
+  })
+);
+
+app.get('/', (req, res) => res.send('SAGE API is live'));
 
 // Setup Multer to store files in `uploads/`
 const upload = multer({
@@ -16,7 +26,6 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
 });
 
-app.get('/', (req, res) => res.send('SAGE API is live'));
 
 app.post('/submit-form', upload.single('attachment'), async (req, res) => {
   try {
