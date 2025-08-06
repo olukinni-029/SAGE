@@ -48,7 +48,7 @@ async function inquiryEmailTemplate(data) {
     border:1px solid #CACACC;
     border-radius:8px;
     overflow:hidden;
-    background-image: url('cid:logoIcon');
+    background-image: url('https://res.cloudinary.com/dghrve7zl/image/upload/v1754489330/SAGE_BLUE_whqizp.png');
     background-repeat: no-repeat;
     background-position: center center;
     background-size: 50%;
@@ -58,7 +58,7 @@ async function inquiryEmailTemplate(data) {
 
     <!-- Header -->
     <div style="background:linear-gradient(90deg,#0057B7,#003B8E); padding:20px; text-align:center; color:#ffffff;">
-      <img src="cid:logoIcon" alt="SAGE Logo" style="height:50px; margin-bottom:10px;" />
+      <img src="https://res.cloudinary.com/dghrve7zl/image/upload/v1754489144/SAGE_LOGO_ICON_BLUE_m946cy.png" alt="SAGE Logo" style="height:50px;" />
       <h1 style="margin:0; font-size:24px;">SAGE CONSOLIDATED</h1>
     </div>
 
