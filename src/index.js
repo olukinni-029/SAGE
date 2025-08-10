@@ -8,7 +8,6 @@ const { sendFormEmail } = require('./config/mailer');
 const schema = require('./utils/validation');
 const cors = require("cors");
 
-
 const app = express();
 
 app.use(
@@ -20,12 +19,17 @@ app.use(
 
 app.get('/', (req, res) => res.send('SAGE API is live'));
 
-// Setup Multer to store files in `uploads/`
+// ✅ Ensure 'uploads' folder exists at runtime (ignored in git)
+const uploadsPath = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsPath)) {
+  fs.mkdirSync(uploadsPath);
+}
+
+// ✅ Setup Multer to store files in runtime-only 'uploads/'
 const upload = multer({
-  dest: path.join(__dirname, '../uploads/'),
+  dest: uploadsPath,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
 });
-
 
 app.post('/submit-form', upload.single('attachment'), async (req, res) => {
   try {
@@ -34,28 +38,30 @@ app.post('/submit-form', upload.single('attachment'), async (req, res) => {
 
     formData.hasFiles = !!file;
 
+    // ✅ Normalize arrays
     formData.serviceInterest = [].concat(formData.serviceInterest);
-
-    // 🧪 Optional: normalize other array fields (e.g. cyberServices)
     if (formData.cyberServices) {
       formData.cyberServices = [].concat(formData.cyberServices);
     }
 
-    // Validate the rest of the form data
-    const { error, value } = schema.validate(formData, { abortEarly: false });
+    // ✅ Normalize booleans
+    formData.subscribe = formData.subscribe === 'true';
+    formData.mentorshipInterest = formData.mentorshipInterest === 'true';
 
+    // ✅ Validate
+    const { error, value } = schema.validate(formData, { abortEarly: false });
     if (error) {
-      if (file) fs.unlinkSync(file.path); // Clean up
+      if (file) fs.unlinkSync(file.path); // cleanup uploaded file
       return res.status(400).json({
         message: 'Validation failed',
         details: error.details.map(e => e.message),
       });
     }
 
-    // Send email with or without attachment
+    // ✅ Send email
     await sendFormEmail(value, file);
 
-    // Clean up uploaded file after sending
+    // ✅ Cleanup file after sending
     if (file) fs.unlinkSync(file.path);
 
     res.status(200).json({ message: 'Form and file submitted successfully.' });

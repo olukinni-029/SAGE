@@ -53,7 +53,6 @@ async function inquiryEmailTemplate(data) {
     background-position: center center;
     background-size: 50%;
     background-attachment: scroll;
-    opacity: 1;
   ">
 
     <!-- Header -->
